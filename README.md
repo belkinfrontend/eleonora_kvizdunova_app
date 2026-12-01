@@ -1,4 +1,4 @@
-# CinemaQuiz Tracker
+# Eleonora Kvizdunova
 
 Tracks the movies mentioned at our team's movie quizzes.
 

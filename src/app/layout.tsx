@@ -11,8 +11,8 @@ const geistSans = Geist({
 
 export const metadata: Metadata = {
   title: {
-    default: "CinemaQuiz Tracker",
-    template: "%s | CinemaQuiz Tracker",
+    default: "Eleonora Kvizdunova",
+    template: "%s | Eleonora Kvizdunova",
   },
   description: "Movies mentioned at our team's movie quizzes.",
 };

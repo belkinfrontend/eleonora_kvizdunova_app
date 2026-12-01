@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function Header() {
@@ -6,9 +7,18 @@ export function Header() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center text-lg font-bold tracking-tight"
+          className="inline-flex min-h-11 items-center gap-3 text-lg font-bold tracking-tight"
         >
-          CinemaQuiz Tracker
+          {/* Empty alt: the name is right next to it. */}
+          <Image
+            src="/logo.png"
+            alt=""
+            width={56}
+            height={56}
+            loading="eager"
+            className="size-14"
+          />
+          Eleonora Kvizdunova
         </Link>
         <nav aria-label="Main">
           <ul role="list" className="flex flex-wrap gap-x-6">
