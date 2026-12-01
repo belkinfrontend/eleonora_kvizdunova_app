@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --background: #f7f6f3;
+  --surface: #ffffff;
+  --foreground: #1c1917;
+  --muted: #57534e;
+  --line: #d6d3d1;
+  --accent: #9f1239;
+  --placeholder: #e7e5e4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #141211;
+    --surface: #1f1c1a;
+    --foreground: #f5f5f4;
+    --muted: #b8b2ac;
+    --line: #44403c;
+    --accent: #fda4af;
+    --placeholder: #2c2826;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-placeholder: var(--placeholder);
+  --font-sans: var(--font-geist-sans);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Only receives focus from the skip link, where an outline adds nothing. */
+  main:focus-visible {
+    outline: none;
+  }
+}
