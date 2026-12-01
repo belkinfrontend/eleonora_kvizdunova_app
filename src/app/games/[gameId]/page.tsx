@@ -5,25 +5,26 @@ import { MovieList } from "@/components/MovieList";
 import { formatDate, formatMovieCount } from "@/lib/format";
 import { getGameById, getGames } from "@/lib/games";
 
-// Every game is known at build time; any other ID is a real 404.
-export const dynamicParams = false;
+// Saved games appear right away; this also picks up changes made elsewhere.
+export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return getGames().map((game) => ({ gameId: game.id }));
+export async function generateStaticParams() {
+  return (await getGames()).map((game) => ({ gameId: game.id }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/games/[gameId]">): Promise<Metadata> {
   const { gameId } = await params;
-  return { title: getGameById(gameId)?.title };
+  const game = await getGameById(gameId);
+  return { title: game?.title ?? "Page not found" };
 }
 
 export default async function GamePage({
   params,
 }: PageProps<"/games/[gameId]">) {
   const { gameId } = await params;
-  const game = getGameById(gameId);
+  const game = await getGameById(gameId);
 
   if (!game) {
     notFound();

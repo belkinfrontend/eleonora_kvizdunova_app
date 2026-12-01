@@ -11,13 +11,21 @@ export function Header() {
           CinemaQuiz Tracker
         </Link>
         <nav aria-label="Main">
-          <ul role="list">
+          <ul role="list" className="flex flex-wrap gap-x-6">
             <li>
               <Link
                 href="/"
                 className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
               >
                 Quiz events
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/manage"
+                className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+              >
+                Manage movies
               </Link>
             </li>
           </ul>

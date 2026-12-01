@@ -3,11 +3,47 @@
   "title": "Sci-Fi Night",
   "date": "2026-11-14",
   "movies": [
-    { "id": "alien-1979", "tmdbId": 348, "title": "Alien", "releaseYear": 1979, "poster": null },
-    { "id": "blade-runner-1982", "tmdbId": 78, "title": "Blade Runner", "releaseYear": 1982, "poster": null },
-    { "id": "the-matrix-1999", "tmdbId": 603, "title": "The Matrix", "releaseYear": 1999, "poster": null },
-    { "id": "eternal-sunshine-2004", "tmdbId": 38, "title": "Eternal Sunshine of the Spotless Mind", "releaseYear": 2004, "poster": null },
-    { "id": "interstellar-2014", "tmdbId": 157336, "title": "Interstellar", "releaseYear": 2014, "poster": null },
-    { "id": "arrival-2016", "tmdbId": 329865, "title": "Arrival", "releaseYear": 2016, "poster": null }
+    {
+      "id": "alien-1979",
+      "tmdbId": 348,
+      "title": "Alien",
+      "releaseYear": 1979,
+      "poster": null
+    },
+    {
+      "id": "blade-runner-1982",
+      "tmdbId": 78,
+      "title": "Blade Runner",
+      "releaseYear": 1982,
+      "poster": null
+    },
+    {
+      "id": "the-matrix-1999",
+      "tmdbId": 603,
+      "title": "The Matrix",
+      "releaseYear": 1999,
+      "poster": null
+    },
+    {
+      "id": "eternal-sunshine-2004",
+      "tmdbId": 38,
+      "title": "Eternal Sunshine of the Spotless Mind",
+      "releaseYear": 2004,
+      "poster": null
+    },
+    {
+      "id": "interstellar-2014",
+      "tmdbId": 157336,
+      "title": "Interstellar",
+      "releaseYear": 2014,
+      "poster": null
+    },
+    {
+      "id": "arrival-2016",
+      "tmdbId": 329865,
+      "title": "Arrival",
+      "releaseYear": 2016,
+      "poster": null
+    }
   ]
 }

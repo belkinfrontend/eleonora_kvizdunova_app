@@ -1,14 +1,11 @@
-import autumnClassics from "@/data/games/autumn-classics.json";
-import sciFiNight from "@/data/games/sci-fi-night.json";
-import type { Game } from "@/types";
-
-const games: Game[] = [autumnClassics, sciFiNight];
+import { cache } from "react";
+import { isGameId } from "@/lib/game-draft";
+import { findGame, listGames } from "@/lib/game-store";
 
 /** All games, newest first. */
-export function getGames(): Game[] {
-  return games.toSorted((a, b) => b.date.localeCompare(a.date));
-}
+export const getGames = cache(listGames);
 
-export function getGameById(id: string): Game | undefined {
-  return games.find((game) => game.id === id);
-}
+export const getGameById = cache(async (id: string) =>
+  // Skips the database for URLs that cannot be a game.
+  isGameId(id) ? findGame(id) : null,
+);

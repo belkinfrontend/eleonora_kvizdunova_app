@@ -6,9 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:seed": "node --env-file=.env.local scripts/seed.ts",
+    "db:backup": "node --env-file=.env.local scripts/backup.ts",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@vercel/functions": "3.12.0",
+    "mongodb": "7.9.1",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

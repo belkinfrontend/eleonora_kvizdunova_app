@@ -14,4 +14,13 @@ export interface Game {
   /** Calendar date in ISO format: YYYY-MM-DD. */
   date: string;
   movies: Movie[];
+  /** Increases with every save; 0 until the game is first saved. */
+  version: number;
+}
+
+export interface MovieSearchResult {
+  tmdbId: number;
+  title: string;
+  releaseYear: number;
+  posterUrl: string | null;
 }

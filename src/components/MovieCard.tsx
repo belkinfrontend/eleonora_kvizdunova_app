@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MoviePoster } from "@/components/MoviePoster";
 import { getPosterUrl } from "@/lib/tmdb";
 import type { Movie } from "@/types";
 
@@ -10,19 +10,11 @@ export async function MovieCard({ movie }: { movie: Movie }) {
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface">
-      <div className="relative aspect-2/3 bg-placeholder">
-        {poster ? (
-          <Image
-            src={poster}
-            alt={`Poster for ${movie.title}`}
-            fill
-            sizes="(min-width: 1024px) 270px, (min-width: 640px) 33vw, 50vw"
-            className="object-cover"
-          />
-        ) : (
-          <PosterPlaceholder />
-        )}
-      </div>
+      <MoviePoster
+        src={poster}
+        alt={`Poster for ${movie.title}`}
+        sizes="(min-width: 1024px) 270px, (min-width: 640px) 33vw, 50vw"
+      />
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <h3 className="font-semibold wrap-break-word">{movie.title}</h3>
         <p className="text-sm text-muted">{movie.releaseYear}</p>
@@ -47,26 +39,5 @@ export async function MovieCard({ movie }: { movie: Movie }) {
         </ul>
       </div>
     </article>
-  );
-}
-
-function PosterPlaceholder() {
-  return (
-    <div
-      aria-hidden="true"
-      className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        className="size-10"
-      >
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="M7.5 4v16M16.5 4v16M3 9.3h4.5M3 14.7h4.5M16.5 9.3H21M16.5 14.7H21" />
-      </svg>
-      No poster
-    </div>
   );
 }
