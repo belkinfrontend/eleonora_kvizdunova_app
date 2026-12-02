@@ -21,6 +21,8 @@ import {
 const alien: MovieSearchResult = {
   tmdbId: 348,
   title: "Alien",
+  originalTitle: null,
+  originalLanguage: "en",
   releaseYear: 1979,
   posterUrl: "https://image.tmdb.org/t/p/w185/alien.jpg",
 };

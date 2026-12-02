@@ -18,9 +18,17 @@ export interface Game {
   version: number;
 }
 
-export interface MovieSearchResult {
-  tmdbId: number;
+/** Titles shown to visitors: Russian, plus the original if it differs. */
+export interface MovieTitles {
   title: string;
+  /** Null when it is the same as the title. */
+  originalTitle: string | null;
+  /** Language code of the original title, for example "en", or null. */
+  originalLanguage: string | null;
+}
+
+export interface MovieSearchResult extends MovieTitles {
+  tmdbId: number;
   releaseYear: number;
   posterUrl: string | null;
 }

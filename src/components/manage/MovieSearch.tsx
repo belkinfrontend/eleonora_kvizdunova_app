@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { MoviePoster } from "@/components/MoviePoster";
+import { MovieTitle } from "@/components/MovieTitle";
 import {
   field,
   panel,
@@ -122,7 +123,7 @@ function SearchResult({ result, added, onAdd, onRemove }: SearchResultProps) {
         <MoviePoster src={result.posterUrl} alt="" sizes="48px" thumbnail />
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="font-semibold wrap-break-word">{result.title}</h3>
+        <MovieTitle titles={result} fallback={result.title} />
         <p className="text-sm text-muted">
           {result.releaseYear}
           {added ? ", in this game" : ""}

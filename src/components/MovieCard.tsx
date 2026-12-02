@@ -1,22 +1,24 @@
 import { MoviePoster } from "@/components/MoviePoster";
-import { getPosterUrl } from "@/lib/tmdb";
+import { MovieTitle } from "@/components/MovieTitle";
+import { getMovieDetails } from "@/lib/tmdb";
 import type { Movie } from "@/types";
 
 const STATUSES = ["Watched", "Want to Watch", "Not Interested"];
 
 export async function MovieCard({ movie }: { movie: Movie }) {
-  const poster =
-    movie.poster ?? (movie.tmdbId ? await getPosterUrl(movie.tmdbId) : null);
+  const details = movie.tmdbId ? await getMovieDetails(movie.tmdbId) : null;
+  const poster = movie.poster ?? details?.posterUrl ?? null;
+  const title = details?.title ?? movie.title;
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface">
       <MoviePoster
         src={poster}
-        alt={`Poster for ${movie.title}`}
+        alt={`Poster for ${title}`}
         sizes="(min-width: 1024px) 270px, (min-width: 640px) 33vw, 50vw"
       />
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <h3 className="font-semibold wrap-break-word">{movie.title}</h3>
+        <MovieTitle titles={details} fallback={movie.title} />
         <p className="text-sm text-muted">{movie.releaseYear}</p>
         {/* Read-only for now: plain text, not controls. */}
         <ul

@@ -1,10 +1,12 @@
-import type { MovieSearchResult } from "@/types";
+import type { MovieSearchResult, MovieTitles } from "@/types";
 
 const API_URL = "https://api.themoviedb.org/3";
 const IMAGE_URL = "https://image.tmdb.org/t/p";
 const ONE_HOUR = 60 * 60;
 const ONE_DAY = 24 * ONE_HOUR;
 const TIMEOUT_MS = 5000;
+// Russian titles; TMDB also picks a Russian poster when it has one.
+const LANGUAGE = "ru-RU";
 
 // Server-only: the token must never be exposed with a NEXT_PUBLIC_ name.
 const token = process.env.TMDB_ACCESS_TOKEN;
@@ -13,15 +15,26 @@ export function isTmdbConfigured(): boolean {
   return Boolean(token);
 }
 
-/** The movie's poster URL, or null if TMDB has none or cannot be reached. */
-export async function getPosterUrl(tmdbId: number): Promise<string | null> {
+export interface MovieDetails extends MovieTitles {
+  posterUrl: string | null;
+}
+
+/** Russian titles and poster, or null if TMDB cannot be reached. */
+export async function getMovieDetails(
+  tmdbId: number,
+): Promise<MovieDetails | null> {
   if (!isTmdbConfigured()) {
     return null;
   }
 
   try {
-    const body = await tmdbFetch(`/movie/${tmdbId}`, ONE_DAY);
-    return toImageUrl(readPosterPath(body), "w500");
+    const params = new URLSearchParams({ language: LANGUAGE });
+    const body = await tmdbFetch(`/movie/${tmdbId}?${params}`, ONE_DAY);
+    const titles = readTitles(body);
+    if (!titles) {
+      throw new Error("Unexpected response");
+    }
+    return { ...titles, posterUrl: toImageUrl(readPosterPath(body), "w500") };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     console.error(`TMDB lookup failed for movie ${tmdbId}: ${reason}`);
@@ -36,7 +49,7 @@ export async function searchMovies(
   const params = new URLSearchParams({
     query,
     include_adult: "false",
-    language: "en-US",
+    language: LANGUAGE,
   });
   const body = await tmdbFetch(`/search/movie?${params}`, ONE_HOUR);
 
@@ -62,10 +75,11 @@ async function tmdbFetch(path: string, revalidate: number): Promise<unknown> {
 
 /** Null if the entry is unusable, for example without a release date. */
 function readSearchResult(entry: unknown): MovieSearchResult | null {
+  const titles = readTitles(entry);
   if (
+    !titles ||
     !isRecord(entry) ||
     !Number.isInteger(entry.id) ||
-    typeof entry.title !== "string" ||
     typeof entry.release_date !== "string"
   ) {
     return null;
@@ -78,9 +92,28 @@ function readSearchResult(entry: unknown): MovieSearchResult | null {
 
   return {
     tmdbId: entry.id as number,
-    title: entry.title,
+    ...titles,
     releaseYear,
     posterUrl: toImageUrl(readPosterPath(entry), "w185"),
+  };
+}
+
+function readTitles(body: unknown): MovieTitles | null {
+  if (!isRecord(body) || typeof body.title !== "string" || !body.title.trim()) {
+    return null;
+  }
+  const title = body.title.trim();
+  const original =
+    typeof body.original_title === "string" ? body.original_title.trim() : "";
+  const language = body.original_language;
+  return {
+    title,
+    originalTitle: original && original !== title ? original : null,
+    // Only a plain code is safe to use as an HTML lang attribute.
+    originalLanguage:
+      typeof language === "string" && /^[a-z]{2,3}$/.test(language)
+        ? language
+        : null,
   };
 }
 
