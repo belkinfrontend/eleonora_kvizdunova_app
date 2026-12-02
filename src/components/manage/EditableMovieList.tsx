@@ -3,17 +3,20 @@
 import type { RefObject } from "react";
 import { panel, secondaryButton } from "@/components/manage/styles";
 import { formatMovieCount } from "@/lib/format";
-import type { Game, Movie } from "@/types";
+import type { Game, Movie, MovieTitles } from "@/types";
 
 interface EditableMovieListProps {
   game: Game;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  /** TMDB titles, or null to show the stored title. */
+  getTitles: (movie: Movie) => MovieTitles | null;
   onRemove: (movie: Movie) => void;
 }
 
 export function EditableMovieList({
   game,
   headingRef,
+  getTitles,
   onRemove,
 }: EditableMovieListProps) {
   return (
@@ -31,28 +34,41 @@ export function EditableMovieList({
         <p className="mt-4">No movies yet. Search to add the first one.</p>
       ) : (
         <ul role="list" className="mt-4 divide-y divide-line">
-          {game.movies.map((movie) => (
-            <li
-              key={movie.id}
-              className="flex items-center justify-between gap-4 py-2"
-            >
-              <span className="min-w-0 wrap-break-word">
-                {movie.title}{" "}
-                <span className="text-muted">({movie.releaseYear})</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => onRemove(movie)}
-                className={secondaryButton}
+          {game.movies.map((movie) => {
+            const titles = getTitles(movie);
+            const title = titles?.title ?? movie.title;
+            return (
+              <li
+                key={movie.id}
+                className="flex items-center justify-between gap-4 py-2"
               >
-                Remove
-                <span className="sr-only">
-                  {" "}
-                  {movie.title} ({movie.releaseYear})
+                <span className="min-w-0 wrap-break-word">
+                  <span lang={titles ? "ru" : undefined}>{title}</span>{" "}
+                  <span className="text-muted">({movie.releaseYear})</span>
+                  {titles?.originalTitle ? (
+                    <span
+                      lang={titles.originalLanguage ?? undefined}
+                      className="block text-sm text-muted"
+                    >
+                      {" "}
+                      ({titles.originalTitle})
+                    </span>
+                  ) : null}
                 </span>
-              </button>
-            </li>
-          ))}
+                <button
+                  type="button"
+                  onClick={() => onRemove(movie)}
+                  className={secondaryButton}
+                >
+                  Remove
+                  <span className="sr-only">
+                    {" "}
+                    {title} ({movie.releaseYear})
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

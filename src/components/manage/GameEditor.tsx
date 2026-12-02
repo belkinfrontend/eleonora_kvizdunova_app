@@ -26,26 +26,33 @@ import {
   hasChanges,
   hasConflict,
 } from "@/lib/game-draft";
-import type { Game, Movie, MovieSearchResult } from "@/types";
+import type { Game, Movie, MovieSearchResult, MovieTitles } from "@/types";
+
+interface GameEditorProps {
+  published: Game[];
+  /** Russian titles from TMDB, keyed by TMDB ID. */
+  titles: Record<number, MovieTitles>;
+}
 
 const subscribeToNothing = () => () => {};
 
 /** Drafts exist only in the browser, so the editor is not server-rendered. */
-export function GameEditor({ published }: { published: Game[] }) {
+export function GameEditor(props: GameEditorProps) {
   const isBrowser = useSyncExternalStore(
     subscribeToNothing,
     () => true,
     () => false,
   );
-  return isBrowser ? <Editor published={published} /> : null;
+  return isBrowser ? <Editor {...props} /> : null;
 }
 
-function Editor({ published }: { published: Game[] }) {
+function Editor({ published, titles: initialTitles }: GameEditorProps) {
   const [state, dispatch] = useReducer(editorReducer, published, (games) =>
     createEditorState(games, loadDrafts()),
   );
   const [canStore] = useState(isStorageAvailable);
   const [message, setMessage] = useState("");
+  const [titles, setTitles] = useState(initialTitles);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -58,14 +65,24 @@ function Editor({ published }: { published: Game[] }) {
     headingRef.current?.focus();
   }
 
+  function getTitles(movie: Movie): MovieTitles | null {
+    return movie.tmdbId === null ? null : (titles[movie.tmdbId] ?? null);
+  }
+
   function addMovie(result: MovieSearchResult) {
+    const { title, originalTitle, originalLanguage } = result;
+    setTitles((current) => ({
+      ...current,
+      [result.tmdbId]: { title, originalTitle, originalLanguage },
+    }));
     dispatch({ type: "addMovie", result });
     setMessage(`Added ${result.title} (${result.releaseYear}).`);
   }
 
   function removeMovie(movie: Movie) {
     dispatch({ type: "removeMovie", movieId: movie.id });
-    setMessage(`Removed ${movie.title} (${movie.releaseYear}).`);
+    const title = getTitles(movie)?.title ?? movie.title;
+    setMessage(`Removed ${title} (${movie.releaseYear}).`);
   }
 
   function createGame(title: string, date: string) {
@@ -104,6 +121,7 @@ function Editor({ published }: { published: Game[] }) {
             <EditableMovieList
               game={game}
               headingRef={headingRef}
+              getTitles={getTitles}
               onRemove={(movie) => {
                 removeMovie(movie);
                 focusHeading();

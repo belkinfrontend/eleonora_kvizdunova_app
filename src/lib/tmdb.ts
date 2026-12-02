@@ -42,6 +42,22 @@ export async function getMovieDetails(
   }
 }
 
+/** Titles of the given movies, keyed by TMDB ID; missing ones are left out. */
+export async function getTitlesById(
+  tmdbIds: Iterable<number>,
+): Promise<Record<number, MovieTitles>> {
+  const unique = [...new Set(tmdbIds)];
+  const details = await Promise.all(unique.map(getMovieDetails));
+  const titles: Record<number, MovieTitles> = {};
+  details.forEach((movie, index) => {
+    if (movie) {
+      const { title, originalTitle, originalLanguage } = movie;
+      titles[unique[index]] = { title, originalTitle, originalLanguage };
+    }
+  });
+  return titles;
+}
+
 /** Movies matching the query. Throws if TMDB cannot be reached. */
 export async function searchMovies(
   query: string,

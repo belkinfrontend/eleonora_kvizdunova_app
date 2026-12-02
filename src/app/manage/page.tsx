@@ -5,6 +5,7 @@ import { GameEditor } from "@/components/manage/GameEditor";
 import { secondaryButton } from "@/components/manage/styles";
 import { getGames } from "@/lib/games";
 import { hasSession } from "@/lib/session";
+import { getTitlesById } from "@/lib/tmdb";
 
 export const metadata: Metadata = { title: "Manage movies" };
 
@@ -13,6 +14,9 @@ export default async function ManagePage() {
     redirect("/login");
   }
   const games = await getGames();
+  const titles = await getTitlesById(
+    games.flatMap((game) => game.movies.flatMap((movie) => movie.tmdbId ?? [])),
+  );
 
   return (
     <>
@@ -33,7 +37,7 @@ export default async function ManagePage() {
       <noscript>
         <p className="mt-8">Turn on JavaScript to edit games.</p>
       </noscript>
-      <GameEditor published={games} />
+      <GameEditor published={games} titles={titles} />
     </>
   );
 }
