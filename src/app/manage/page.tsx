@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { logOut } from "@/app/login/actions";
+import { notFound, redirect } from "next/navigation";
+import { LogoutButton } from "@/components/LogoutButton";
 import { GameEditor } from "@/components/manage/GameEditor";
-import { secondaryButton } from "@/components/manage/styles";
+import { getCurrentUser } from "@/lib/auth";
 import { getGames } from "@/lib/games";
-import { hasSession } from "@/lib/session";
 import { getTitlesById } from "@/lib/tmdb";
 
 export const metadata: Metadata = { title: "Manage movies" };
 
 export default async function ManagePage() {
-  if (!(await hasSession())) {
-    redirect("/login");
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login?next=/manage");
+  }
+  if (!user.isAdmin) {
+    notFound();
   }
   const games = await getGames();
   const titles = await getTitlesById(
@@ -24,11 +27,7 @@ export default async function ManagePage() {
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Manage movies
         </h1>
-        <form action={logOut}>
-          <button type="submit" className={secondaryButton}>
-            Log out
-          </button>
-        </form>
+        <LogoutButton />
       </div>
       <p className="mt-2 max-w-prose text-muted">
         Changes stay in this browser until you save them. Saving updates the

@@ -190,11 +190,16 @@ export function SavePanel({
         return (
           <p>
             You are logged out. Your changes are kept in this browser.{" "}
-            <Link href="/login" className="underline underline-offset-4">
+            <Link
+              href="/login?next=/manage"
+              className="underline underline-offset-4"
+            >
               Log in
             </Link>
           </p>
         );
+      case "forbidden":
+        return <p>Your account cannot edit games.</p>;
       case "deleted":
         return <p>This game is no longer in the database.</p>;
       case "invalid":

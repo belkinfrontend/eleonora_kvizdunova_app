@@ -1,7 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "prod", "runtimeExecutable": "npm", "runtimeArgs": ["run", "start"], "port": 3000 },
-    { "name": "fresh", "runtimeExecutable": "npx", "runtimeArgs": ["next", "start", "C:/Users/dbelkin/AppData/Local/Temp/claude/fb2d36ffcfab0c21/a7de228a-ece6-44fa-ad17-2e305bc54115/scratchpad/app", "-p", "3001"], "port": 3001 }
+    { "name": "prod", "runtimeExecutable": "npm", "runtimeArgs": ["run", "start"], "port": 3000 }
   ]
 }

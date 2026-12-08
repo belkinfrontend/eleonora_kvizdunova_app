@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { UserMenu } from "@/components/UserMenu";
 
 export function Header() {
   return (
@@ -21,7 +22,7 @@ export function Header() {
           Eleonora Kvizdunova
         </Link>
         <nav aria-label="Main">
-          <ul role="list" className="flex flex-wrap gap-x-6">
+          <ul role="list" className="flex flex-wrap items-center gap-x-6">
             <li>
               <Link
                 href="/"
@@ -30,14 +31,7 @@ export function Header() {
                 Quiz events
               </Link>
             </li>
-            <li>
-              <Link
-                href="/manage"
-                className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-              >
-                Manage movies
-              </Link>
-            </li>
+            <UserMenu />
           </ul>
         </nav>
       </div>

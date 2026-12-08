@@ -1,5 +1,5 @@
 import { attachDatabasePool } from "@vercel/functions";
-import { MongoClient, type Collection } from "mongodb";
+import { MongoClient, type Collection, type Db } from "mongodb";
 import type { Movie } from "@/types";
 
 export interface GameDocument {
@@ -15,7 +15,11 @@ export interface GameDocument {
 const globalStore = globalThis as { mongoClient?: MongoClient };
 
 export function getGamesCollection(): Collection<GameDocument> {
-  return getClient().db(requireEnv("MONGODB_DB")).collection("games");
+  return getDatabase().collection("games");
+}
+
+export function getDatabase(): Db {
+  return getClient().db(requireEnv("MONGODB_DB"));
 }
 
 /** Only for scripts: the app keeps its connection open. */

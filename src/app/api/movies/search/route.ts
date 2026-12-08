@@ -1,14 +1,21 @@
-import { hasSession } from "@/lib/session";
+import { getCurrentUser } from "@/lib/auth";
 import { isTmdbConfigured, searchMovies } from "@/lib/tmdb";
 
 const MIN_LENGTH = 2;
 const MAX_LENGTH = 100;
 
 export async function GET(request: Request) {
-  if (!(await hasSession())) {
+  const user = await getCurrentUser().catch(() => null);
+  if (!user) {
     return Response.json(
       { error: "You are logged out. Log in to search." },
       { status: 401 },
+    );
+  }
+  if (!user.isAdmin) {
+    return Response.json(
+      { error: "Your account cannot edit games." },
+      { status: 403 },
     );
   }
 
