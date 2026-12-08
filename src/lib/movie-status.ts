@@ -1,18 +1,13 @@
 import type { Game, Movie } from "@/types";
 
-export const MOVIE_STATUSES = [
-  { value: "watched", label: "Watched" },
-  { value: "want", label: "Want to Watch" },
-  { value: "notInterested", label: "Not Interested" },
-] as const;
-
-export type MovieStatus = (typeof MOVIE_STATUSES)[number]["value"];
+/** A movie is either watched or not; only "watched" is stored. */
+export type MovieStatus = "watched";
 
 /** A user's statuses, keyed by movie key. */
 export type StatusMap = Record<string, MovieStatus>;
 
 export function isMovieStatus(value: unknown): value is MovieStatus {
-  return MOVIE_STATUSES.some((status) => status.value === value);
+  return value === "watched";
 }
 
 /** The same movie has the same key in every game. */
@@ -30,37 +25,24 @@ export interface GameProgress {
 export interface UserStats {
   /** Movies in any game, each counted once. */
   total: number;
-  counts: Record<MovieStatus, number>;
+  watched: number;
   games: GameProgress[];
 }
 
 /** Statuses of movies that are no longer in any game are left out. */
 export function computeStats(games: Game[], statuses: StatusMap): UserStats {
-  const keys = new Set(
-    games.flatMap((game) => game.movies.map(getMovieKey)),
-  );
-  const counts: Record<MovieStatus, number> = {
-    watched: 0,
-    want: 0,
-    notInterested: 0,
-  };
-  for (const key of keys) {
-    const status = statuses[key];
-    if (status) {
-      counts[status] += 1;
-    }
-  }
+  const keys = new Set(games.flatMap((game) => game.movies.map(getMovieKey)));
+  const isWatched = (key: string) => statuses[key] === "watched";
 
   return {
     total: keys.size,
-    counts,
+    watched: [...keys].filter(isWatched).length,
     games: games.map((game) => ({
       id: game.id,
       title: game.title,
       total: game.movies.length,
-      watched: game.movies.filter(
-        (movie) => statuses[getMovieKey(movie)] === "watched",
-      ).length,
+      watched: game.movies.filter((movie) => isWatched(getMovieKey(movie)))
+        .length,
     })),
   };
 }

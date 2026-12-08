@@ -1,14 +1,10 @@
 import Link from "next/link";
 import { panel } from "@/components/manage/styles";
-import {
-  MOVIE_STATUSES,
-  toPercent,
-  type UserStats,
-} from "@/lib/movie-status";
+import { toPercent, type UserStats } from "@/lib/movie-status";
 
 export function Stats({ stats }: { stats: UserStats }) {
-  const { total, counts, games } = stats;
-  const percent = toPercent(counts.watched, total);
+  const { total, watched, games } = stats;
+  const percent = toPercent(watched, total);
 
   return (
     <section aria-labelledby="stats-heading" className={panel}>
@@ -16,18 +12,20 @@ export function Stats({ stats }: { stats: UserStats }) {
         Your statistics
       </h2>
       <p className="mt-2">
-        You have watched <strong>{counts.watched}</strong> of {total} movies
+        You have watched <strong>{watched}</strong> of {total} movies
         from the quizzes ({percent}%).
       </p>
       <Bar percent={percent} />
 
-      <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-        {MOVIE_STATUSES.map(({ value, label }) => (
-          <div key={value} className="rounded-md border border-line p-3">
-            <dt className="text-sm text-muted">{label}</dt>
-            <dd className="text-2xl font-semibold">{counts[value]}</dd>
-          </div>
-        ))}
+      <dl className="mt-6 grid grid-cols-2 gap-3">
+        <div className="rounded-md border border-line p-3">
+          <dt className="text-sm text-muted">Watched</dt>
+          <dd className="text-2xl font-semibold">{watched}</dd>
+        </div>
+        <div className="rounded-md border border-line p-3">
+          <dt className="text-sm text-muted">Not watched</dt>
+          <dd className="text-2xl font-semibold">{total - watched}</dd>
+        </div>
       </dl>
 
       <h3 className="mt-6 text-xl font-semibold">By quiz</h3>

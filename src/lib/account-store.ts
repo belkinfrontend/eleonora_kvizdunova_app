@@ -98,7 +98,11 @@ export async function deleteOtherSessions(
 
 export async function listStatuses(userId: ObjectId): Promise<StatusMap> {
   const documents = await (await statuses())
-    .find({ userId }, { projection: { _id: 0, movieKey: 1, status: 1 } })
+    // Older records may hold statuses that are no longer used.
+    .find(
+      { userId, status: "watched" },
+      { projection: { _id: 0, movieKey: 1, status: 1 } },
+    )
     .toArray();
   return Object.fromEntries(documents.map((doc) => [doc.movieKey, doc.status]));
 }

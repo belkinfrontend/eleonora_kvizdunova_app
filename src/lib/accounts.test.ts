@@ -160,11 +160,10 @@ describe("statistics", () => {
     const stats = computeStats(games, {
       "tmdb-1": "watched",
       "local-local": "watched",
-      "tmdb-3": "want",
       "tmdb-99": "watched",
     });
     assert.equal(stats.total, 4);
-    assert.deepEqual(stats.counts, { watched: 2, want: 1, notInterested: 0 });
+    assert.equal(stats.watched, 2);
     assert.deepEqual(
       stats.games.map(({ id, watched, total }) => [id, watched, total]),
       [

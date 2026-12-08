@@ -1,4 +1,6 @@
+import { FilterableMovieList } from "@/components/FilterableMovieList";
 import { MovieCard } from "@/components/MovieCard";
+import { getMovieKey } from "@/lib/movie-status";
 import type { Movie } from "@/types";
 
 export function MovieList({ movies }: { movies: Movie[] }) {
@@ -6,18 +8,15 @@ export function MovieList({ movies }: { movies: Movie[] }) {
     return <p className="text-muted">No movies have been added yet.</p>;
   }
 
+  // Oldest first; movies from the same year keep their order.
+  const sorted = movies.toSorted(byYear);
   return (
-    <ul
-      role="list"
-      className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4"
-    >
-      {/* Oldest first; movies from the same year keep their order. */}
-      {movies.toSorted(byYear).map((movie) => (
-        <li key={movie.id}>
-          <MovieCard movie={movie} />
-        </li>
+    <FilterableMovieList
+      movieKeys={sorted.map(getMovieKey)}
+      cards={sorted.map((movie) => (
+        <MovieCard key={movie.id} movie={movie} />
       ))}
-    </ul>
+    />
   );
 }
 
