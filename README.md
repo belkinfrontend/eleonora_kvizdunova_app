@@ -29,12 +29,6 @@ Copy `.env.example` to `.env.local` and fill it in. The build needs the database
    there are no posters and no search. TMDB allows non-commercial use with
    attribution (see the footer).
 
-Then add the starting games. This never changes games that already exist:
-
-```bash
-npm run db:seed
-```
-
 **Vercel:** set all five variables, then deploy.
 
 ## Adding movies and quizzes
