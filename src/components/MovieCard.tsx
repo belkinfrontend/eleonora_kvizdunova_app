@@ -8,7 +8,13 @@ import { getImdbInfo } from "@/lib/imdb";
 import { getMovieDetails } from "@/lib/tmdb";
 import type { Movie } from "@/types";
 
-export async function MovieCard({ movie }: { movie: Movie }) {
+interface MovieCardProps {
+  movie: Movie;
+  /** In how many games the movie was asked, this one included. */
+  asked: number;
+}
+
+export async function MovieCard({ movie, asked }: MovieCardProps) {
   const [details, imdb] = await Promise.all([
     movie.tmdbId ? getMovieDetails(movie.tmdbId) : null,
     getImdbInfo(movie.tmdbId),
@@ -25,10 +31,19 @@ export async function MovieCard({ movie }: { movie: Movie }) {
       />
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <MovieTitle titles={details} fallback={movie.title} />
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="text-sm text-muted">{movie.releaseYear}</p>
           <ImdbRating info={imdb} movieTitle={title} />
         </div>
+        <p className="mt-3 text-sm">
+          <span aria-hidden="true">
+            <span className="text-muted">Asked:</span>{" "}
+            <span className="font-semibold">{asked}</span>
+          </span>
+          <span className="sr-only">
+            Asked in {asked} {asked === 1 ? "quiz" : "quizzes"}
+          </span>
+        </p>
         <Watchers movieKey={getMovieKey(movie)} />
         <MovieStatus movieKey={getMovieKey(movie)} movieTitle={title} />
       </div>

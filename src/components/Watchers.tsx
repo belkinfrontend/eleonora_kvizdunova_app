@@ -25,9 +25,9 @@ export function Watchers({ movieKey }: { movieKey: string }) {
   const more = watchers.length - shown.length;
 
   return (
-    <div className="mt-3 text-xs">
+    <div className="mt-2 text-xs">
       <p className="text-muted">Watched by</p>
-      <ul role="list" className="mt-1 space-y-1">
+      <ul role="list" className="mt-1.5 space-y-1.5">
         {shown.map((person) => (
           <li key={person.id} className="flex min-w-0 items-center gap-1.5">
             <Avatar src={person.avatarUrl} size={20} />

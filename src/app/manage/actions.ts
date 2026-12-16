@@ -38,7 +38,8 @@ export async function saveGame(input: unknown): Promise<SaveResult> {
       : await updateMovies(game);
     if (result.type === "saved") {
       revalidatePath("/");
-      revalidatePath(`/games/${result.game.id}`);
+      // Every game page shows how often its movies were asked in all games.
+      revalidatePath("/games/[gameId]", "page");
     }
     return result;
   } catch (error) {

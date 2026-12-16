@@ -50,3 +50,17 @@ export function computeStats(games: Game[], statuses: StatusMap): UserStats {
 export function toPercent(part: number, total: number): number {
   return total === 0 ? 0 : Math.round((part / total) * 100);
 }
+
+/** For each movie key, in how many games the movie was asked. */
+export function countAskedByMovie(
+  games: { movies: { id: string; tmdbId: number | null }[] }[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const game of games) {
+    // A movie listed twice in one game was still asked in one game.
+    for (const key of new Set(game.movies.map(getMovieKey))) {
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
