@@ -2,6 +2,9 @@ import { field } from "@/components/manage/styles";
 
 interface FieldProps {
   name: string;
+  /** Defaults to the name. */
+  id?: string;
+  required?: boolean;
   label: string;
   type?: "text" | "password";
   /** Makes the field controlled. */
@@ -16,6 +19,8 @@ interface FieldProps {
 
 export function Field({
   name,
+  id = name,
+  required = true,
   label,
   type = "text",
   autoComplete,
@@ -26,21 +31,21 @@ export function Field({
   hint,
   error,
 }: FieldProps) {
-  const describedBy = [hint && `${name}-hint`, error && `${name}-error`]
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`]
     .filter(Boolean)
     .join(" ");
   return (
     <div>
-      <label htmlFor={name} className="font-semibold">
+      <label htmlFor={id} className="font-semibold">
         {label}
       </label>
       {hint ? (
-        <p id={`${name}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-sm text-muted">
           {hint}
         </p>
       ) : null}
       <input
-        id={name}
+        id={id}
         name={name}
         type={type}
         autoComplete={autoComplete}
@@ -50,13 +55,13 @@ export function Field({
         maxLength={maxLength}
         autoCapitalize={type === "password" || name === "username" ? "none" : undefined}
         spellCheck={false}
-        required
+        required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         className={field}
       />
       {error ? (
-        <p id={`${name}-error`} className="mt-1 text-accent">
+        <p id={`${id}-error`} className="mt-1 text-accent">
           {error}
         </p>
       ) : null}

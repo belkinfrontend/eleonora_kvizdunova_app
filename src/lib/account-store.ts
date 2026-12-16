@@ -1,6 +1,6 @@
-import { MongoServerError, ObjectId, type Collection } from "mongodb";
+import { MongoServerError, ObjectId } from "mongodb";
 import type { MovieStatus, StatusMap } from "./movie-status.ts";
-import { getDatabase } from "./mongodb.ts";
+import { withIndexes } from "./mongodb.ts";
 import type { Avatar } from "./users.ts";
 
 const DUPLICATE_KEY = 11000;
@@ -55,6 +55,12 @@ export async function findUserById(id: ObjectId): Promise<UserDocument | null> {
   return (await users()).findOne({ _id: id });
 }
 
+export async function findUsersByIds(ids: ObjectId[]): Promise<UserDocument[]> {
+  return ids.length === 0
+    ? []
+    : (await users()).find({ _id: { $in: ids } }).toArray();
+}
+
 export async function updateUserProfile(
   id: ObjectId,
   profile: Pick<UserDocument, "displayName" | "avatar">,
@@ -107,6 +113,21 @@ export async function listStatuses(userId: ObjectId): Promise<StatusMap> {
   return Object.fromEntries(documents.map((doc) => [doc.movieKey, doc.status]));
 }
 
+/** Movies the given users have watched. */
+export async function listWatchedBy(
+  userIds: ObjectId[],
+): Promise<{ userId: ObjectId; movieKey: string }[]> {
+  if (userIds.length === 0) {
+    return [];
+  }
+  return (await statuses())
+    .find(
+      { userId: { $in: userIds }, status: "watched" },
+      { projection: { _id: 0, userId: 1, movieKey: 1 } },
+    )
+    .toArray();
+}
+
 /** Null removes the status. */
 export async function saveStatus(
   userId: ObjectId,
@@ -139,20 +160,3 @@ const sessions = withIndexes<SessionDocument>("sessions", async (collection) => 
 const statuses = withIndexes<StatusDocument>("statuses", async (collection) => {
   await collection.createIndex({ userId: 1, movieKey: 1 }, { unique: true });
 });
-
-/** Creates the indexes once per server instance; doing it again is harmless. */
-function withIndexes<T extends object>(
-  name: string,
-  createIndexes: (collection: Collection<T>) => Promise<void>,
-): () => Promise<Collection<T>> {
-  let ready: Promise<void> | undefined;
-  return async () => {
-    const collection = getDatabase().collection<T>(name);
-    ready ??= createIndexes(collection).catch((error) => {
-      ready = undefined;
-      throw error;
-    });
-    await ready;
-    return collection;
-  };
-}

@@ -22,6 +22,23 @@ export function getDatabase(): Db {
   return getClient().db(requireEnv("MONGODB_DB"));
 }
 
+/** Creates the indexes once per server instance; doing it again is harmless. */
+export function withIndexes<T extends object>(
+  name: string,
+  createIndexes: (collection: Collection<T>) => Promise<void>,
+): () => Promise<Collection<T>> {
+  let ready: Promise<void> | undefined;
+  return async () => {
+    const collection = getDatabase().collection<T>(name);
+    ready ??= createIndexes(collection).catch((error) => {
+      ready = undefined;
+      throw error;
+    });
+    await ready;
+    return collection;
+  };
+}
+
 /** Only for scripts: the app keeps its connection open. */
 export async function closeDatabase(): Promise<void> {
   await globalStore.mongoClient?.close();

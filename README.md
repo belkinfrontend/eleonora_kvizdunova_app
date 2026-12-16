@@ -50,6 +50,17 @@ site updates right away. Unsaved changes are kept in that browser only.
 - There is no limit on login attempts: this is a trial app, so ask people not
   to reuse passwords.
 
+## Groups
+
+- Admins create groups in `/manage` and can remove members there. Anyone
+  logged in can join or leave a group at `/groups`; removed members can join
+  again.
+- Members see each other's names and avatars, which movies nobody in the
+  group has watched, and, on game pages, who of their groups watched each
+  movie. Guests and people outside a group see none of this.
+- Stored in the `groups` and `memberships` collections. `npm run db:backup`
+  saves games only.
+
 ## Backups
 
 `npm run db:backup` saves every game to `backups/`. Run it regularly: the free

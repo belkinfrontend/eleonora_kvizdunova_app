@@ -31,6 +31,14 @@ export function Header() {
                 Quiz events
               </Link>
             </li>
+            <li>
+              <Link
+                href="/groups"
+                className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+              >
+                Groups
+              </Link>
+            </li>
             <UserMenu />
           </ul>
         </nav>

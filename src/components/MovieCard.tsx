@@ -1,6 +1,7 @@
 import { MoviePoster } from "@/components/MoviePoster";
 import { MovieStatus } from "@/components/MovieStatus";
 import { MovieTitle } from "@/components/MovieTitle";
+import { Watchers } from "@/components/Watchers";
 import { getMovieKey } from "@/lib/movie-status";
 import { getMovieDetails } from "@/lib/tmdb";
 import type { Movie } from "@/types";
@@ -20,6 +21,7 @@ export async function MovieCard({ movie }: { movie: Movie }) {
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <MovieTitle titles={details} fallback={movie.title} />
         <p className="text-sm text-muted">{movie.releaseYear}</p>
+        <Watchers movieKey={getMovieKey(movie)} />
         <MovieStatus movieKey={getMovieKey(movie)} movieTitle={title} />
       </div>
     </article>

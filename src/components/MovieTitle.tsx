@@ -4,16 +4,21 @@ interface MovieTitleProps {
   /** Titles from TMDB, or null to show the stored title instead. */
   titles: MovieTitles | null;
   fallback: string;
+  headingLevel?: "h3" | "h4";
 }
 
 /** The Russian title, with the original on its own line in brackets. */
-export function MovieTitle({ titles, fallback }: MovieTitleProps) {
+export function MovieTitle({
+  titles,
+  fallback,
+  headingLevel: Heading = "h3",
+}: MovieTitleProps) {
   if (!titles) {
-    return <h3 className="font-semibold wrap-break-word">{fallback}</h3>;
+    return <Heading className="font-semibold wrap-break-word">{fallback}</Heading>;
   }
   const { title, originalTitle, originalLanguage } = titles;
   return (
-    <h3 className="font-semibold wrap-break-word">
+    <Heading className="font-semibold wrap-break-word">
       <span lang="ru">{title}</span>
       {/* Keeps the two titles apart for screen readers. */}
       {originalTitle ? " " : null}
@@ -25,6 +30,6 @@ export function MovieTitle({ titles, fallback }: MovieTitleProps) {
           ({originalTitle})
         </span>
       ) : null}
-    </h3>
+    </Heading>
   );
 }

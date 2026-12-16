@@ -4,6 +4,7 @@
 
 import { useSyncExternalStore } from "react";
 import { setStatus } from "@/app/games/actions";
+import type { Circle } from "@/lib/groups";
 import type { MovieStatus, StatusMap } from "@/lib/movie-status";
 import type { PublicUser } from "@/lib/users";
 
@@ -19,11 +20,20 @@ export type StatusesState =
   | { type: "ready"; map: StatusMap }
   | { type: "error" };
 
+export type CircleState =
+  | { type: "idle" }
+  | { type: "loading" }
+  | { type: "ready"; circle: Circle }
+  | { type: "error" };
+
 const initialMe: MeState = { type: "loading" };
 const initialStatuses: StatusesState = { type: "idle" };
+const initialCircle: CircleState = { type: "idle" };
 
 let me: MeState = initialMe;
 let statuses: StatusesState = initialStatuses;
+let circle: CircleState = initialCircle;
+let latestCircleRequest = 0;
 let latestRequest = 0;
 const listeners = new Set<() => void>();
 
@@ -75,8 +85,46 @@ export async function refreshMe(): Promise<void> {
     me.user.username === next.user.username;
   if (!sameUser) {
     statuses = initialStatuses;
+    circle = initialCircle;
+    latestCircleRequest++;
   }
   me = next;
+  emit();
+}
+
+export function useCircle(): CircleState {
+  return useSyncExternalStore(subscribe, () => circle, () => initialCircle);
+}
+
+/** Loads the user's groups and who in them watched what, once. */
+export async function loadCircle(): Promise<void> {
+  if (me.type !== "user" || circle.type !== "idle") {
+    return;
+  }
+  const request = ++latestCircleRequest;
+  circle = { type: "loading" };
+  emit();
+  let next: CircleState;
+  try {
+    const response = await fetch("/api/me/groups", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const body: { circle: Circle } = await response.json();
+    next = { type: "ready", circle: body.circle };
+  } catch {
+    next = { type: "error" };
+  }
+  if (request === latestCircleRequest) {
+    circle = next;
+    emit();
+  }
+}
+
+/** Forgets the groups so the next page loads them again, after joining or leaving. */
+export function refreshCircle(): void {
+  latestCircleRequest++;
+  circle = initialCircle;
   emit();
 }
 
