@@ -65,6 +65,13 @@ site updates right away. Unsaved changes are kept in that browser only.
 - Stored in the `groups`, `memberships` and `bookings` collections. `npm run db:backup`
   saves games only.
 
+## IMDb ratings
+
+Each movie shows an IMDb badge linking to its IMDb page. The IMDb ID comes
+from TMDB; the rating comes from the [OMDb API](https://www.omdbapi.com/)
+when `OMDB_API_KEY` is set (free key, 1,000 requests a day, non-commercial).
+Ratings are cached for a day.
+
 ## Search and link previews
 
 - Every public page has a description, a canonical URL and Open Graph / X

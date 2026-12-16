@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { MovieTitle } from "@/components/MovieTitle";
+import { ImdbRating } from "@/components/ImdbRating";
 import { BookingButton } from "@/components/groups/BookingButton";
 import { JoinButton } from "@/components/groups/JoinButton";
 import { panel } from "@/components/manage/styles";
@@ -11,6 +12,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { describeMembers } from "@/lib/circle";
 import { findGroup, listBookings, listMemberships } from "@/lib/group-store";
 import { bookersByMovie, findUnwatchedByAll, isGroupId } from "@/lib/groups";
+import { getImdbInfo, type ImdbInfo } from "@/lib/imdb";
 import { getMovieKey } from "@/lib/movie-status";
 import { getGames } from "@/lib/games";
 import { publicPage } from "@/lib/metadata";
@@ -137,6 +139,12 @@ async function MemberView({
   const titles = await getTitlesById(
     unwatched.flatMap((game) => game.movies.flatMap((movie) => movie.tmdbId ?? [])),
   );
+  const imdbEntries = await Promise.all(
+    unwatched.flatMap((game) =>
+      game.movies.map(async (movie) => [movie.id, await getImdbInfo(movie.tmdbId)] as const),
+    ),
+  );
+  const imdbById = new Map<string, ImdbInfo | null>(imdbEntries);
   const total = unwatched.reduce((sum, game) => sum + game.movies.length, 0);
   const members = Object.values(people).toSorted(
     (a, b) => Number(b.isYou) - Number(a.isYou),
@@ -193,8 +201,14 @@ async function MemberView({
                         fallback={movie.title}
                         headingLevel="h4"
                       />
-                      <span className="shrink-0 text-sm text-muted">
-                        {movie.releaseYear}
+                      <span className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="text-sm text-muted">
+                          {movie.releaseYear}
+                        </span>
+                        <ImdbRating
+                          info={imdbById.get(movie.id) ?? null}
+                          movieTitle={movieTitles?.title ?? movie.title}
+                        />
                       </span>
                     </div>
                     {you ? (

@@ -17,6 +17,8 @@ export function isTmdbConfigured(): boolean {
 
 export interface MovieDetails extends MovieTitles {
   posterUrl: string | null;
+  /** For example "tt0078748", or null if TMDB does not know it. */
+  imdbId: string | null;
 }
 
 /** Russian titles and poster, or null if TMDB cannot be reached. */
@@ -34,7 +36,11 @@ export async function getMovieDetails(
     if (!titles) {
       throw new Error("Unexpected response");
     }
-    return { ...titles, posterUrl: toImageUrl(readPosterPath(body), "w500") };
+    return {
+      ...titles,
+      posterUrl: toImageUrl(readPosterPath(body), "w500"),
+      imdbId: readImdbId(body),
+    };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     console.error(`TMDB lookup failed for movie ${tmdbId}: ${reason}`);
@@ -131,6 +137,11 @@ function readTitles(body: unknown): MovieTitles | null {
         ? language
         : null,
   };
+}
+
+function readImdbId(body: unknown): string | null {
+  const id = isRecord(body) ? body.imdb_id : null;
+  return typeof id === "string" && /^tt\d{5,10}$/.test(id) ? id : null;
 }
 
 function readPosterPath(body: unknown): string | null {
