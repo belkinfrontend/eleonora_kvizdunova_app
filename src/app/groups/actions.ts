@@ -2,14 +2,20 @@
 
 import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
+import { listWatchedBy } from "@/lib/account-store";
 import { getCurrentUser } from "@/lib/auth";
+import { listGames } from "@/lib/game-store";
 import {
   addMember,
+  deleteMemberBookings,
   findGroup,
   insertGroup,
+  listMemberships,
   removeMember as deleteMember,
+  toggleBooking as saveBookingToggle,
 } from "@/lib/group-store";
 import { isGroupId, normalizeGroupInput, validateGroup } from "@/lib/groups";
+import { getMovieKey } from "@/lib/movie-status";
 
 export type GroupResult = {
   type: "saved" | "loggedOut" | "forbidden" | "invalid" | "unavailable";
@@ -38,7 +44,12 @@ async function changeMembership(
     if (!(await findGroup(groupId))) {
       return { type: "invalid" };
     }
-    await (join ? addMember(groupId, user.id) : deleteMember(groupId, user.id));
+    if (join) {
+      await addMember(groupId, user.id);
+    } else {
+      await deleteMember(groupId, user.id);
+      await deleteMemberBookings(groupId, user.id);
+    }
   } catch (error) {
     logError(join ? "Joining a group" : "Leaving a group", error);
     return { type: "unavailable" };
@@ -68,12 +79,59 @@ export async function removeMember(
       return { type: "forbidden" };
     }
     await deleteMember(groupId, new ObjectId(memberId));
+    await deleteMemberBookings(groupId, new ObjectId(memberId));
   } catch (error) {
     logError("Removing a member", error);
     return { type: "unavailable" };
   }
   revalidateGroup(groupId);
   return { type: "saved" };
+}
+
+export type BookingResult =
+  | { type: "saved"; booked: boolean }
+  | { type: "loggedOut" | "notMember" | "watched" | "invalid" | "unavailable" };
+
+/** "Чур я дивлюсь!": books a movie nobody in the group has watched, or cancels. */
+export async function toggleBooking(
+  groupId: unknown,
+  movieKey: unknown,
+): Promise<BookingResult> {
+  if (
+    !isGroupId(groupId) ||
+    typeof movieKey !== "string" ||
+    movieKey.length > 100
+  ) {
+    return { type: "invalid" };
+  }
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return { type: "loggedOut" };
+    }
+    const memberships = await listMemberships([groupId]);
+    const memberIds = memberships.map((membership) => membership.userId);
+    if (!memberIds.some((id) => id.equals(user.id))) {
+      return { type: "notMember" };
+    }
+    const games = await listGames();
+    const exists = games.some((game) =>
+      game.movies.some((movie) => getMovieKey(movie) === movieKey),
+    );
+    if (!exists) {
+      return { type: "invalid" };
+    }
+    const watched = await listWatchedBy(memberIds);
+    if (watched.some((status) => status.movieKey === movieKey)) {
+      return { type: "watched" };
+    }
+    const booked = await saveBookingToggle(groupId, user.id, movieKey);
+    revalidatePath(`/groups/${groupId}`);
+    return { type: "saved", booked };
+  } catch (error) {
+    logError("Booking a movie", error);
+    return { type: "unavailable" };
+  }
 }
 
 export interface CreateGroupState {

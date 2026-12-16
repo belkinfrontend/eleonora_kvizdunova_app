@@ -141,3 +141,44 @@ export function findUnwatchedByAll(
     }))
     .filter((game) => game.movies.length > 0);
 }
+
+// Bookings: "I'll watch it" claims within a group
+
+export interface Booking {
+  /** Short label of the member, as in Person.id. */
+  personId: string;
+  movieKey: string;
+}
+
+/**
+ * Who booked each movie, you first. Bookings of former members and of
+ * movies someone in the group has watched are left out.
+ */
+export function bookersByMovie(
+  bookings: Booking[],
+  people: Record<string, Person>,
+  watchedKeys: Set<string>,
+): Record<string, Person[]> {
+  const result: Record<string, Person[]> = {};
+  for (const { personId, movieKey } of bookings) {
+    const person = people[personId];
+    if (!person || watchedKeys.has(movieKey)) {
+      continue;
+    }
+    const list = (result[movieKey] ??= []);
+    if (!list.some((existing) => existing.id === person.id)) {
+      list.push(person);
+    }
+  }
+  for (const list of Object.values(result)) {
+    list.sort((a, b) => Number(b.isYou) - Number(a.isYou));
+  }
+  return result;
+}
+
+/** Adds or removes you from a movie's bookers, for an instant update. */
+export function toggleBooker(bookers: Person[], you: Person): Person[] {
+  return bookers.some((person) => person.isYou)
+    ? bookers.filter((person) => !person.isYou)
+    : [you, ...bookers];
+}

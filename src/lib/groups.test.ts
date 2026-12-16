@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Game } from "@/types";
 import {
+  bookersByMovie,
   createGroupId,
   findUnwatchedByAll,
   getWatchers,
   isGroupId,
   isUnwatchedByGroup,
   normalizeGroupInput,
+  toggleBooker,
   validateGroup,
   type Circle,
 } from "./groups.ts";
@@ -93,5 +95,47 @@ describe("who watched what", () => {
       result.map((game) => [game.id, game.movies.map((m) => m.tmdbId)]),
       [["one", [2]]],
     );
+  });
+});
+
+describe("bookings", () => {
+  const people = {
+    me: { id: "me", displayName: "Me", avatarUrl: "", isYou: true },
+    dima: { id: "dima", displayName: "Dima", avatarUrl: "", isYou: false },
+  };
+  const names = (list: { displayName: string }[] = []) =>
+    list.map((person) => person.displayName);
+
+  it("groups bookers by movie, you first, without duplicates", () => {
+    const result = bookersByMovie(
+      [
+        { personId: "dima", movieKey: "tmdb-1" },
+        { personId: "me", movieKey: "tmdb-1" },
+        { personId: "dima", movieKey: "tmdb-1" },
+        { personId: "dima", movieKey: "tmdb-2" },
+      ],
+      people,
+      new Set(),
+    );
+    assert.deepEqual(names(result["tmdb-1"]), ["Me", "Dima"]);
+    assert.deepEqual(names(result["tmdb-2"]), ["Dima"]);
+  });
+
+  it("drops former members and watched movies", () => {
+    const result = bookersByMovie(
+      [
+        { personId: "gone", movieKey: "tmdb-1" },
+        { personId: "dima", movieKey: "tmdb-3" },
+      ],
+      people,
+      new Set(["tmdb-3"]),
+    );
+    assert.deepEqual(result, {});
+  });
+
+  it("toggles you in and out", () => {
+    const added = toggleBooker([people.dima], people.me);
+    assert.deepEqual(names(added), ["Me", "Dima"]);
+    assert.deepEqual(names(toggleBooker(added, people.me)), ["Dima"]);
   });
 });

@@ -3,13 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { MovieTitle } from "@/components/MovieTitle";
+import { BookingButton } from "@/components/groups/BookingButton";
 import { JoinButton } from "@/components/groups/JoinButton";
 import { panel } from "@/components/manage/styles";
 import { listWatchedBy } from "@/lib/account-store";
 import { getCurrentUser } from "@/lib/auth";
 import { describeMembers } from "@/lib/circle";
-import { findGroup, listMemberships } from "@/lib/group-store";
-import { findUnwatchedByAll, isGroupId } from "@/lib/groups";
+import { findGroup, listBookings, listMemberships } from "@/lib/group-store";
+import { bookersByMovie, findUnwatchedByAll, isGroupId } from "@/lib/groups";
+import { getMovieKey } from "@/lib/movie-status";
 import { getGames } from "@/lib/games";
 import { publicPage } from "@/lib/metadata";
 import { formatMovieCount } from "@/lib/format";
@@ -95,7 +97,7 @@ export default async function GroupPage({
       </div>
 
       {isMember ? (
-        <MemberView groupMemberIds={memberIds} me={user.id} />
+        <MemberView groupId={group._id} groupMemberIds={memberIds} me={user.id} />
       ) : (
         <p className="mt-8 max-w-prose text-muted">
           Join the group to see its members and the movies none of them has
@@ -107,21 +109,31 @@ export default async function GroupPage({
 }
 
 async function MemberView({
+  groupId,
   groupMemberIds,
   me,
 }: {
+  groupId: string;
   groupMemberIds: Parameters<typeof listWatchedBy>[0];
   me: Parameters<typeof describeMembers>[1];
 }) {
-  const [{ people }, games, watched] = await Promise.all([
+  const [{ people, labelOf }, games, watched, bookings] = await Promise.all([
     describeMembers(groupMemberIds, me),
     getGames(),
     listWatchedBy(groupMemberIds),
+    listBookings(groupId),
   ]);
-  const unwatched = findUnwatchedByAll(
-    games,
-    new Set(watched.map((status) => status.movieKey)),
+  const watchedKeys = new Set(watched.map((status) => status.movieKey));
+  const unwatched = findUnwatchedByAll(games, watchedKeys);
+  const bookers = bookersByMovie(
+    bookings.flatMap(({ userId, movieKey }) => {
+      const personId = labelOf(userId);
+      return personId ? [{ personId, movieKey }] : [];
+    }),
+    people,
+    watchedKeys,
   );
+  const you = Object.values(people).find((person) => person.isYou);
   const titles = await getTitlesById(
     unwatched.flatMap((game) => game.movies.flatMap((movie) => movie.tmdbId ?? [])),
   );
@@ -172,19 +184,28 @@ async function MemberView({
               {game.movies.map((movie) => {
                 const movieTitles =
                   movie.tmdbId === null ? null : (titles[movie.tmdbId] ?? null);
+                const movieKey = getMovieKey(movie);
                 return (
-                  <li
-                    key={movie.id}
-                    className="flex items-baseline justify-between gap-4 py-2"
-                  >
-                    <MovieTitle
-                      titles={movieTitles}
-                      fallback={movie.title}
-                      headingLevel="h4"
-                    />
-                    <span className="shrink-0 text-sm text-muted">
-                      {movie.releaseYear}
-                    </span>
+                  <li key={movie.id} className="py-3">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <MovieTitle
+                        titles={movieTitles}
+                        fallback={movie.title}
+                        headingLevel="h4"
+                      />
+                      <span className="shrink-0 text-sm text-muted">
+                        {movie.releaseYear}
+                      </span>
+                    </div>
+                    {you ? (
+                      <BookingButton
+                        groupId={groupId}
+                        movieKey={movieKey}
+                        movieTitle={movieTitles?.title ?? movie.title}
+                        bookers={bookers[movieKey] ?? []}
+                        you={you}
+                      />
+                    ) : null}
                   </li>
                 );
               })}

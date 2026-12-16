@@ -3,6 +3,7 @@
 import { saveStatus } from "@/lib/account-store";
 import { getCurrentUser } from "@/lib/auth";
 import { listGames } from "@/lib/game-store";
+import { deleteMovieBookings } from "@/lib/group-store";
 import { getMovieKey, isMovieStatus } from "@/lib/movie-status";
 
 export type StatusResult = {
@@ -34,6 +35,9 @@ export async function setStatus(
       return { type: "invalid" };
     }
     await saveStatus(user.id, movieKey, status);
+    if (status === "watched") {
+      await deleteMovieBookings(user.id, movieKey);
+    }
     return { type: "saved" };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);

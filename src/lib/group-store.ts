@@ -11,6 +11,13 @@ export interface GroupDocument {
   createdAt: Date;
 }
 
+export interface BookingDocument {
+  groupId: string;
+  userId: ObjectId;
+  movieKey: string;
+  createdAt: Date;
+}
+
 export interface MembershipDocument {
   groupId: string;
   userId: ObjectId;
@@ -77,6 +84,61 @@ export async function listGroupIdsOf(userId: ObjectId): Promise<string[]> {
     .toArray();
   return documents.map((document) => document.groupId);
 }
+
+// Bookings
+
+export async function listBookings(groupId: string): Promise<BookingDocument[]> {
+  return (await bookings()).find({ groupId }).sort({ createdAt: 1 }).toArray();
+}
+
+/** Books the movie, or cancels your booking. Returns true if it is now booked. */
+export async function toggleBooking(
+  groupId: string,
+  userId: ObjectId,
+  movieKey: string,
+): Promise<boolean> {
+  const collection = await bookings();
+  const removed = await collection.deleteOne({ groupId, userId, movieKey });
+  if (removed.deletedCount > 0) {
+    return false;
+  }
+  try {
+    await collection.insertOne({ groupId, userId, movieKey, createdAt: new Date() });
+  } catch (error) {
+    // A double click: the first request already booked it.
+    if (!(error instanceof MongoServerError && error.code === DUPLICATE_KEY)) {
+      throw error;
+    }
+  }
+  return true;
+}
+
+/** Removes a member's bookings when they leave or are removed. */
+export async function deleteMemberBookings(
+  groupId: string,
+  userId: ObjectId,
+): Promise<void> {
+  await (await bookings()).deleteMany({ groupId, userId });
+}
+
+/** Once someone watches a movie, it is no longer free in their groups. */
+export async function deleteMovieBookings(
+  userId: ObjectId,
+  movieKey: string,
+): Promise<void> {
+  const groupIds = await listGroupIdsOf(userId);
+  if (groupIds.length > 0) {
+    await (await bookings()).deleteMany({ groupId: { $in: groupIds }, movieKey });
+  }
+}
+
+const bookings = withIndexes<BookingDocument>("bookings", async (collection) => {
+  await collection.createIndex(
+    { groupId: 1, userId: 1, movieKey: 1 },
+    { unique: true },
+  );
+  await collection.createIndex({ groupId: 1, movieKey: 1 });
+});
 
 const groups = withIndexes<GroupDocument>("groups", async (collection) => {
   await collection.createIndex({ createdAt: 1 });

@@ -58,7 +58,11 @@ site updates right away. Unsaved changes are kept in that browser only.
 - Members see each other's names and avatars, which movies nobody in the
   group has watched, and, on game pages, who of their groups watched each
   movie. Guests and people outside a group see none of this.
-- Stored in the `groups` and `memberships` collections. `npm run db:backup`
+- On a group page, members can book a movie nobody there has watched with
+  «Чур я дивлюсь!» (press again to cancel); several people can book the same
+  movie. Bookings belong to the group and disappear once someone in it marks
+  the movie watched, or when the booker leaves.
+- Stored in the `groups`, `memberships` and `bookings` collections. `npm run db:backup`
   saves games only.
 
 ## Search and link previews
