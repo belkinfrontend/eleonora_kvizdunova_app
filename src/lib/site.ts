@@ -2,7 +2,7 @@
 
 export const SITE_NAME = "Eleonora Kvizdunova";
 export const SITE_DESCRIPTION =
-  "Movies from our team's movie quizzes, with Russian titles and posters. Mark what you have watched and find films nobody in your group has seen.";
+  "Movies from our team's movie quizzes. Mark what you have watched and find films nobody in your group has seen.";
 
 /**
  * The public address of the site, used for absolute links in previews,

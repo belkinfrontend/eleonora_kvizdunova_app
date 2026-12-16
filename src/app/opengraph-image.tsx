@@ -8,6 +8,6 @@ export const contentType = OG_CONTENT_TYPE;
 export default async function Image() {
   return renderOgImage({
     title: "Movies from our movie quizzes",
-    subtitle: "Russian titles and posters · mark what you watched · groups",
+    subtitle: "Mark what you watched · groups",
   });
 }
