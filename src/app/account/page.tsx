@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { privatePage } from "@/lib/metadata";
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/LogoutButton";
 import { PasswordForm } from "@/components/account/PasswordForm";
@@ -9,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getGames } from "@/lib/games";
 import { computeStats } from "@/lib/movie-status";
 
-export const metadata: Metadata = { title: "Your account" };
+export const metadata: Metadata = privatePage("Your account");
 
 export default async function AccountPage() {
   const user = await getCurrentUser();

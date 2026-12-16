@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { privatePage } from "@/lib/metadata";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
 import { getCurrentUser } from "@/lib/auth";
 import { safeNextPath } from "@/lib/users";
 
-export const metadata: Metadata = { title: "Log in" };
+export const metadata: Metadata = privatePage("Log in");
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const next = safeNextPath((await searchParams).next);

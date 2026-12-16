@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { privatePage } from "@/lib/metadata";
 import { notFound, redirect } from "next/navigation";
 import { LogoutButton } from "@/components/LogoutButton";
 import { GroupAdmin } from "@/components/groups/GroupAdmin";
@@ -10,7 +11,7 @@ import { listGroups, listMemberships } from "@/lib/group-store";
 import { getAvatarUrl } from "@/lib/users";
 import { getTitlesById } from "@/lib/tmdb";
 
-export const metadata: Metadata = { title: "Manage movies" };
+export const metadata: Metadata = privatePage("Manage movies");
 
 export default async function ManagePage() {
   const user = await getCurrentUser();

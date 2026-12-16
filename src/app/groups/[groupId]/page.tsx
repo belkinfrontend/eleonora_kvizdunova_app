@@ -11,7 +11,9 @@ import { describeMembers } from "@/lib/circle";
 import { findGroup, listMemberships } from "@/lib/group-store";
 import { findUnwatchedByAll, isGroupId } from "@/lib/groups";
 import { getGames } from "@/lib/games";
+import { publicPage } from "@/lib/metadata";
 import { formatMovieCount } from "@/lib/format";
+import { SITE_NAME } from "@/lib/site";
 import { getTitlesById } from "@/lib/tmdb";
 
 export async function generateMetadata({
@@ -19,7 +21,17 @@ export async function generateMetadata({
 }: PageProps<"/groups/[groupId]">): Promise<Metadata> {
   const { groupId } = await params;
   const group = isGroupId(groupId) ? await findGroup(groupId) : null;
-  return { title: group?.name ?? "Page not found" };
+  if (!group) {
+    return { title: "Page not found" };
+  }
+  // Only what anyone can see on the page: never members or what they watched.
+  return publicPage({
+    title: group.name,
+    description:
+      group.description ||
+      `A group on ${SITE_NAME}: find quiz movies nobody in it has watched yet.`,
+    path: `/groups/${group._id}`,
+  });
 }
 
 export default async function GroupPage({

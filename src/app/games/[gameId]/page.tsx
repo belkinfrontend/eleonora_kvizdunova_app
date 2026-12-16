@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { MovieList } from "@/components/MovieList";
 import { formatDate, formatMovieCount } from "@/lib/format";
 import { getGameById, getGames } from "@/lib/games";
+import { publicPage } from "@/lib/metadata";
+import { listTitles } from "@/lib/site";
+import { getTitlesById } from "@/lib/tmdb";
 
 // Saved games appear right away; this also picks up changes made elsewhere.
 export const revalidate = 86400;
@@ -17,7 +20,20 @@ export async function generateMetadata({
 }: PageProps<"/games/[gameId]">): Promise<Metadata> {
   const { gameId } = await params;
   const game = await getGameById(gameId);
-  return { title: game?.title ?? "Page not found" };
+  if (!game) {
+    return { title: "Page not found" };
+  }
+  const movies = game.movies.toSorted((a, b) => a.releaseYear - b.releaseYear);
+  const titles = await getTitlesById(movies.flatMap((movie) => movie.tmdbId ?? []));
+  const names = movies.map(
+    (movie) => (movie.tmdbId !== null && titles[movie.tmdbId]?.title) || movie.title,
+  );
+  const intro = `Movies from ${game.title}, ${formatDate(game.date)}`;
+  return publicPage({
+    title: game.title,
+    description: names.length > 0 ? `${intro}: ${listTitles(names)}.` : `${intro}.`,
+    path: `/games/${game.id}`,
+  });
 }
 
 export default async function GamePage({

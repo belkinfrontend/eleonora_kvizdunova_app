@@ -1,8 +1,17 @@
 import { GameCard } from "@/components/GameCard";
 import { getGames } from "@/lib/games";
+import { publicPage } from "@/lib/metadata";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 // Saved games appear right away; this also picks up changes made elsewhere.
 export const revalidate = 86400;
+
+export const metadata = publicPage({
+  title: SITE_NAME,
+  absoluteTitle: true,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
 
 export default async function HomePage() {
   const games = await getGames();

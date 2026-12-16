@@ -4,8 +4,14 @@ import { JoinButton } from "@/components/groups/JoinButton";
 import { panel } from "@/components/manage/styles";
 import { getCurrentUser } from "@/lib/auth";
 import { listGroups, listMemberships } from "@/lib/group-store";
+import { publicPage } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Groups" };
+export const metadata: Metadata = publicPage({
+  title: "Groups",
+  description:
+    "Join a group to see which quiz movies nobody in it has watched yet, and who has seen what.",
+  path: "/groups",
+});
 
 export default async function GroupsPage() {
   const [user, groups, memberships] = await Promise.all([
